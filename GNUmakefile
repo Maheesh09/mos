@@ -5,7 +5,7 @@
 .DELETE_ON_ERROR:
 
 # Default user QEMU flags. These are appended to the QEMU command calls.
-QEMUFLAGS := -m 2G
+QEMUFLAGS := -m 2G -serial stdio
 QEMU_MACHINE := -M q35
 QEMU_CPU :=
 # Uncomment this line and comment out/remove the xHCI/USB keyboard/mouse

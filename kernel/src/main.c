@@ -2,6 +2,8 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <limine.h>
+#include "drivers/serial.h"
+#include "lib/string.h"
 
 // Set the base revision to 6, this is recommended as this is the latest
 // base revision described by the Limine boot protocol specification.
@@ -125,6 +127,15 @@ static void fb_pattern(struct limine_framebuffer *fb) {
 // If renaming kmain() to something else, make sure to change the
 // linker script accordingly.
 void kmain(void) {
+
+    serial_init();
+    serial_puts("mos: boot ok\n");
+    char buf[65];
+    serial_puts("hhdm test: 0x");
+    serial_puts(utoa(0xffffffff80000000, buf, 16));
+    serial_puts("\nstrlen(\"mos\") = ");
+    serial_puts(utoa(strlen("mos"), buf, 10));
+    serial_puts("\n");	
     // Ensure the bootloader actually understands our base revision (see spec).
     if (LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision) == false) {
         hcf();
