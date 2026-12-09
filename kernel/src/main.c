@@ -4,6 +4,9 @@
 #include <limine.h>
 #include "drivers/serial.h"
 #include "lib/string.h"
+#include "drivers/fb.h"
+#include "drivers/console.h"
+#include "lib/string.h"
 
 // Set the base revision to 6, this is recommended as this is the latest
 // base revision described by the Limine boot protocol specification.
@@ -135,7 +138,18 @@ void kmain(void) {
     serial_puts(utoa(0xffffffff80000000, buf, 16));
     serial_puts("\nstrlen(\"mos\") = ");
     serial_puts(utoa(strlen("mos"), buf, 10));
-    serial_puts("\n");	
+    serial_puts("\n");
+
+    struct limine_framebuffer *fb = framebuffer_request.response->framebuffers[0];
+    fb_init(fb);
+    console_init();
+    console_puts("Welcome to mos!\n");
+
+    for (int i = 1; i <= 60; i++) {      // test scrolling
+       console_puts("line ");
+       console_puts(utoa(i, buf, 10));
+       console_putc('\n');
+    }	
     // Ensure the bootloader actually understands our base revision (see spec).
     if (LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision) == false) {
         hcf();
@@ -147,17 +161,6 @@ void kmain(void) {
         hcf();
     }
 
-    // Print the pattern to every framebuffer.
-    for (uint64_t i = 0; i < framebuffer_request.response->framebuffer_count; i++) {
-        struct limine_framebuffer *framebuffer = framebuffer_request.response->framebuffers[i];
-
-        // Ensure the framebuffer has 32-bit RGB pixels, the only kind we handle.
-        if (framebuffer->memory_model != LIMINE_FRAMEBUFFER_RGB || framebuffer->bpp != 32) {
-            hcf();
-        }
-
-        fb_pattern(framebuffer);
-    }
 
     // We're done, just hang...
     hcf();
